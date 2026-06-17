@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; height: 100%; }
+
+body {
+  background-color: #080A0F;
+  color: #E6E9F2;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#root { height: 100vh; display: flex; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1F2435; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #C4952A; }
+
+/* Form inputs */
+.crm-input {
+  width: 100%;
+  background: #0D0F17;
+  border: 1px solid #1A1E2E;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #E6E9F2;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+.crm-input:focus {
+  border-color: #C4952A;
+  box-shadow: 0 0 0 3px rgba(196, 149, 42, 0.12);
+}
+.crm-input::placeholder { color: #4E566B; }
+.crm-input option { background: #131620; }
+
+.crm-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4E566B;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Drag and drop */
+.kanban-col.drag-over {
+  border-color: rgba(196, 149, 42, 0.5) !important;
+  background: rgba(196, 149, 42, 0.03) !important;
+}
+
+/* Nav item active pulse glow */
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(196,149,42,0); }
+  50% { box-shadow: 0 0 8px 0 rgba(196,149,42,0.3); }
+}
