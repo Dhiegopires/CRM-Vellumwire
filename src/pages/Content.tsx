@@ -5,6 +5,15 @@ import { useAuth } from '../store/AuthContext';
 import { Article, ArticleStatus } from '../types';
 import Modal from '../components/Modal';
 
+const CARD  = '#141310';
+const INNER = '#1c1a17';
+const BDR   = 'rgba(255,255,255,0.06)';
+const BDR2  = 'rgba(255,255,255,0.12)';
+const TXT   = '#ede9e2';
+const TXT2  = '#8a8680';
+const MUTED = '#4a4845';
+const LIME  = '#c6f135';
+
 type Form = Omit<Article, 'id' | 'dataCriacao'>;
 
 const EMPTY: Form = {
@@ -20,7 +29,7 @@ const SL: Record<ArticleStatus, string> = {
 
 const SC: Record<ArticleStatus, string> = {
   rascunho: '#6B7280', revisao: '#F59E0B', aprovado: '#6366F1',
-  agendado: '#A855F7', publicado: '#22C55E', arquivado: '#4E566B',
+  agendado: '#A855F7', publicado: LIME, arquivado: MUTED,
 };
 
 const NEXT_S: Record<ArticleStatus, ArticleStatus> = {
@@ -94,21 +103,21 @@ export default function Content() {
   const statusCounts = (Object.keys(SL) as ArticleStatus[]).map(s => ({ s, n: visibleArticles.filter(a => a.status === s).length }));
 
   return (
-    <div style={{ padding: '28px 32px', minHeight: '100%' }} className="animate-fade-in">
+    <div style={{ padding: '28px 32px', minHeight: '100%' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
-          <h1 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 24, color: '#E6E9F2', margin: 0, letterSpacing: '-0.03em' }}>Content</h1>
-          <p style={{ fontSize: 13, color: '#4E566B', margin: '4px 0 0', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+          <h1 style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontWeight: 400, fontSize: 28, color: TXT, margin: 0, letterSpacing: '-0.01em' }}>Content</h1>
+          <p style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: MUTED, margin: '6px 0 0' }}>
             {visibleArticles.length} articles · {visibleArticles.filter(a => a.status === 'publicado').length} published
           </p>
         </div>
-        <GoldBtn onClick={openCreate}><Plus size={15} strokeWidth={2.5} /> New Article</GoldBtn>
+        <button className="vw-btn-primary" onClick={openCreate}><Plus size={13} strokeWidth={2.5} /> New Article</button>
       </div>
 
       {/* Status pills */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-        <Pill active={statusF === ''} onClick={() => setStatusF('')} color="#8B93AA">
+      <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
+        <Pill active={statusF === ''} onClick={() => setStatusF('')} color={TXT2}>
           All <Num>{visibleArticles.length}</Num>
         </Pill>
         {statusCounts.filter(sc => sc.n > 0 || statusF === sc.s).map(({ s, n }) => (
@@ -119,9 +128,9 @@ export default function Content() {
       </div>
 
       {/* Filters */}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
-          <Search size={13} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#4E566B' }} />
+          <Search size={12} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: MUTED }} />
           <input className="crm-input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search articles…" style={{ paddingLeft: 32 }} />
         </div>
         {user?.role === 'admin' && (
@@ -131,60 +140,59 @@ export default function Content() {
           </select>
         )}
         {(search || statusF || clientF) && (
-          <button onClick={() => { setSearch(''); setStatusF(''); setClientF(''); }}
-            style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0 12px', background: 'transparent', border: '1px solid #1A1E2E', borderRadius: 8, color: '#4E566B', fontSize: 12, cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+          <button onClick={() => { setSearch(''); setStatusF(''); setClientF(''); }} className="vw-btn-ghost" style={{ padding: '9px 14px' }}>
             <X size={12} /> Clear
           </button>
         )}
       </div>
 
-      {/* Article cards */}
+      {/* Article list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {filtered.map(a => {
           const client = clients.find(c => c.id === a.clienteId);
           const score  = seoScore(a);
+          const hov    = hCard === a.id;
           return (
             <div key={a.id}
               onMouseEnter={() => setHCard(a.id)} onMouseLeave={() => setHCard(null)}
-              style={{ background: '#131620', border: '1px solid #1A1E2E', borderRadius: 12, padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, transition: 'border-color 0.12s', borderColor: hCard === a.id ? '#252A3D' : '#1A1E2E' }}>
+              style={{ background: CARD, border: `1px solid ${hov ? BDR2 : BDR}`, borderRadius: 4, padding: '18px 20px', display: 'grid', gridTemplateColumns: '1fr auto', gap: 16, transition: 'border-color 0.12s' }}>
               <div style={{ minWidth: 0 }}>
-                {/* Row 1: client + status */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-                  <span style={{ fontSize: 11, color: '#4E566B', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>{client?.nome}</span>
-                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: '#252A3D' }} />
+                {/* Row 1: client + status + SEO */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: MUTED }}>{client?.nome}</span>
+                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: BDR2, flexShrink: 0 }} />
                   <button onClick={() => updateArticle(a.id, { status: NEXT_S[a.status] })}
-                    style={{ fontSize: 11, fontWeight: 700, color: SC[a.status], background: `${SC[a.status]}18`, padding: '2px 8px', borderRadius: 5, border: 'none', cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                    style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: SC[a.status], background: `${SC[a.status]}14`, padding: '2px 7px', borderRadius: 2, border: 'none', cursor: 'pointer' }}>
                     {SL[a.status]}
                   </button>
-                  {/* SEO score */}
                   <SeoScore score={score} />
                 </div>
                 {/* Title */}
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: '#E6E9F2', fontFamily: 'Syne, sans-serif', marginBottom: 4, lineHeight: 1.3 }}>{a.titulo}</div>
+                <div style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 16, fontWeight: 400, color: TXT, marginBottom: 4, lineHeight: 1.3 }}>{a.titulo}</div>
                 {/* Meta desc */}
                 {a.metaDescricao && (
-                  <div style={{ fontSize: 12.5, color: '#8B93AA', fontFamily: '"Plus Jakarta Sans", sans-serif', lineHeight: 1.5, marginBottom: 6, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                  <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: TXT2, lineHeight: 1.6, marginBottom: 8, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', letterSpacing: '0.02em' }}>
                     {a.metaDescricao}
                   </div>
                 )}
                 {/* Keywords */}
                 {a.palavrasChave.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                     {a.palavrasChave.slice(0, 4).map(kw => (
-                      <span key={kw} style={{ fontSize: 10.5, color: '#6366F1', background: 'rgba(99,102,241,0.1)', padding: '2px 7px', borderRadius: 4, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>{kw}</span>
+                      <span key={kw} style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: '0.08em', color: '#6366F1', background: 'rgba(99,102,241,0.08)', padding: '2px 6px', borderRadius: 2 }}>{kw}</span>
                     ))}
-                    {a.palavrasChave.length > 4 && <span style={{ fontSize: 10.5, color: '#4E566B', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>+{a.palavrasChave.length - 4}</span>}
+                    {a.palavrasChave.length > 4 && <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: MUTED }}>+{a.palavrasChave.length - 4}</span>}
                   </div>
                 )}
               </div>
               {/* Actions */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 6, opacity: hCard === a.id ? 1 : 0, transition: 'opacity 0.12s' }}>
-                  <IconBtn icon={<Pencil size={13} />} onClick={() => openEdit(a)} />
-                  <IconBtn icon={<Trash2 size={13} />} onClick={() => setDeleteId(a.id)} danger />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 5, opacity: hov ? 1 : 0, transition: 'opacity 0.12s' }}>
+                  <IconBtn icon={<Pencil size={12} />} onClick={() => openEdit(a)} />
+                  <IconBtn icon={<Trash2 size={12} />} onClick={() => setDeleteId(a.id)} danger />
                 </div>
                 {a.dataPublicacao && (
-                  <span style={{ fontSize: 11, fontFamily: '"JetBrains Mono", monospace', color: '#4E566B', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: MUTED, whiteSpace: 'nowrap' }}>
                     {new Date(a.dataPublicacao + 'T00:00:00').toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                 )}
@@ -193,7 +201,7 @@ export default function Content() {
           );
         })}
         {filtered.length === 0 && (
-          <div style={{ padding: '52px 24px', textAlign: 'center', color: '#4E566B', fontSize: 14, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+          <div style={{ padding: '52px 24px', textAlign: 'center', fontFamily: "'DM Mono', monospace", fontSize: 14, color: MUTED, letterSpacing: '0.08em' }}>
             No articles found
           </div>
         )}
@@ -202,36 +210,30 @@ export default function Content() {
       {/* Form modal */}
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editId ? 'Edit Article' : 'New Article'} subtitle="SEO-optimized content for your clients" size="xl">
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            {/* Title */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Title *</label>
               <input className="crm-input" required value={form.titulo} onChange={fld('titulo')} placeholder="Your article title" />
             </div>
-            {/* Slug */}
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Slug</label>
               <div style={{ position: 'relative' }}>
-                <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: '#4E566B', fontFamily: '"JetBrains Mono", monospace' }}>/blog/</span>
-                <input className="crm-input" value={form.slug} onChange={fld('slug')} placeholder="url-friendly-slug" style={{ paddingLeft: 52, fontFamily: '"JetBrains Mono", monospace', fontSize: 12 }} />
+                <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "'DM Mono', monospace", fontSize: 13, color: MUTED }}>/blog/</span>
+                <input className="crm-input" value={form.slug} onChange={fld('slug')} placeholder="url-friendly-slug" style={{ paddingLeft: 52, fontFamily: "'DM Mono', monospace", fontSize: 14 }} />
               </div>
             </div>
-            {/* Meta title */}
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Meta Title <CharCount len={form.metaTitulo.length} min={30} max={60} /></label>
               <input className="crm-input" value={form.metaTitulo} onChange={fld('metaTitulo')} placeholder="SEO title for search engines (30–60 chars)" />
             </div>
-            {/* Meta description */}
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Meta Description <CharCount len={form.metaDescricao.length} min={120} max={160} /></label>
               <textarea className="crm-input" rows={3} value={form.metaDescricao} onChange={fld('metaDescricao')} placeholder="SEO description shown in Google results (120–160 chars)" style={{ resize: 'vertical' }} />
             </div>
-            {/* Keywords */}
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Keywords</label>
               <input className="crm-input" value={kwInput} onChange={e => setKwInput(e.target.value)} placeholder="SEO, content marketing, digital agency (comma separated)" />
             </div>
-            {/* Client */}
             {user?.role === 'admin' && (
               <div>
                 <label className="crm-label">Client *</label>
@@ -241,46 +243,42 @@ export default function Content() {
                 </select>
               </div>
             )}
-            {/* Status */}
             <div>
               <label className="crm-label">Status</label>
               <select className="crm-input" value={form.status} onChange={fld('status')}>
                 {(Object.keys(SL) as ArticleStatus[]).map(s => <option key={s} value={s}>{SL[s]}</option>)}
               </select>
             </div>
-            {/* Publish date */}
             <div>
               <label className="crm-label">Publish Date</label>
               <input className="crm-input" type="date" value={form.dataPublicacao ?? ''} onChange={fld('dataPublicacao')} />
             </div>
-            {/* Responsible */}
             <div>
               <label className="crm-label">Assigned To</label>
               <input className="crm-input" value={form.responsavel} onChange={fld('responsavel')} placeholder="Name" />
             </div>
-            {/* Body */}
             <div style={{ gridColumn: '1/-1' }}>
               <label className="crm-label">Body / Notes</label>
               <textarea className="crm-input" rows={4} value={form.corpo ?? ''} onChange={fld('corpo')} placeholder="Article body, outline, or copy notes…" style={{ resize: 'vertical' }} />
             </div>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 22 }}>
-            <GhostBtn onClick={() => setModalOpen(false)}>Cancel</GhostBtn>
-            <GoldBtn type="submit">{editId ? 'Save' : 'Create Article'}</GoldBtn>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24 }}>
+            <button type="button" className="vw-btn-ghost" onClick={() => setModalOpen(false)}>Cancel</button>
+            <button type="submit" className="vw-btn-primary">{editId ? 'Save' : 'Create Article'}</button>
           </div>
         </form>
       </Modal>
 
       {/* Delete confirm */}
       {deleteId && (
-        <div onClick={() => setDeleteId(null)} style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(6px)' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#131620', border: '1px solid #252A3D', borderRadius: 12, padding: 28, maxWidth: 360, width: '100%', margin: 16 }}>
-            <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 700, fontSize: 16, color: '#E6E9F2', margin: '0 0 10px' }}>Delete article?</h3>
-            <p style={{ fontSize: 13, color: '#8B93AA', margin: '0 0 22px', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>This cannot be undone.</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <GhostBtn onClick={() => setDeleteId(null)}>Cancel</GhostBtn>
+        <div onClick={() => setDeleteId(null)} style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(4,5,6,0.85)', backdropFilter: 'blur(8px)' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: CARD, border: `1px solid ${BDR2}`, borderRadius: 4, padding: 24, maxWidth: 360, width: '100%', margin: 16 }}>
+            <h3 style={{ fontFamily: "'Syne', sans-serif", fontWeight: 600, fontSize: 16, color: TXT, margin: '0 0 10px' }}>Delete article?</h3>
+            <p style={{ fontFamily: "'DM Mono', monospace", fontSize: 13, color: TXT2, margin: '0 0 20px', lineHeight: 1.6 }}>This cannot be undone.</p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="vw-btn-ghost" style={{ flex: 1 }} onClick={() => setDeleteId(null)}>Cancel</button>
               <button onClick={() => { deleteArticle(deleteId!); setDeleteId(null); }}
-                style={{ flex: 1, padding: '9px', background: '#EF4444', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                style={{ flex: 1, padding: '9px', background: '#EF4444', border: 'none', borderRadius: 2, color: '#fff', fontFamily: "'DM Mono', monospace", fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 500, cursor: 'pointer' }}>
                 Delete
               </button>
             </div>
@@ -296,59 +294,37 @@ function SeoScore({ score }: { score: 'good' | 'warn' | 'bad' }) {
             : score === 'warn' ? { Icon: AlertCircle, color: '#F59E0B', label: 'SEO partial' }
             : { Icon: MinusCircle, color: '#EF4444', label: 'SEO incomplete' };
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 10.5, color: cfg.color, fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 600 }}>
-      <cfg.Icon size={10} /> {cfg.label}
+    <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: cfg.color }}>
+      <cfg.Icon size={9} /> {cfg.label}
     </span>
   );
 }
 
 function CharCount({ len, min, max }: { len: number; min: number; max: number }) {
-  const color = len === 0 ? '#4E566B' : len >= min && len <= max ? '#22C55E' : '#F59E0B';
-  return <span style={{ fontSize: 9.5, fontFamily: '"JetBrains Mono", monospace', color, marginLeft: 6 }}>{len}/{max}</span>;
+  const color = len === 0 ? MUTED : len >= min && len <= max ? '#22C55E' : '#F59E0B';
+  return <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color, marginLeft: 6 }}>{len}/{max}</span>;
 }
 
 function Pill({ active, onClick, color, children }: { active: boolean; onClick: () => void; color: string; children: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: `1px solid ${active ? color : '#1A1E2E'}`, background: active ? `${color}12` : 'transparent', color: active ? color : '#4E566B', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif', transition: 'all 0.12s' }}>
+      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 2, border: `1px solid ${active ? color : BDR}`, background: active ? `${color}12` : 'transparent', color: active ? color : MUTED, fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer', transition: 'all 0.12s' }}>
       {children}
     </button>
   );
 }
 
 function Num({ children }: { children: React.ReactNode }) {
-  return <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 11 }}>{children}</span>;
+  return <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{children}</span>;
 }
 
 function IconBtn({ icon, onClick, danger }: { icon: React.ReactNode; onClick: () => void; danger?: boolean }) {
   return (
     <button onClick={onClick}
-      style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${danger ? 'rgba(239,68,68,0.2)' : '#1A1E2E'}`, borderRadius: 7, background: danger ? 'rgba(239,68,68,0.06)' : '#0D0F17', color: danger ? '#EF4444' : '#4E566B', cursor: 'pointer', transition: 'all 0.12s' }}
-      onMouseEnter={e => { e.currentTarget.style.background = danger ? 'rgba(239,68,68,0.15)' : '#252A3D'; e.currentTarget.style.color = danger ? '#EF4444' : '#E6E9F2'; }}
-      onMouseLeave={e => { e.currentTarget.style.background = danger ? 'rgba(239,68,68,0.06)' : '#0D0F17'; e.currentTarget.style.color = danger ? '#EF4444' : '#4E566B'; }}>
+      style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${danger ? 'rgba(239,68,68,0.15)' : BDR}`, borderRadius: 2, background: danger ? 'rgba(239,68,68,0.05)' : 'transparent', color: danger ? '#EF4444' : MUTED, cursor: 'pointer', transition: 'all 0.12s' }}
+      onMouseEnter={e => { e.currentTarget.style.background = danger ? 'rgba(239,68,68,0.12)' : INNER; e.currentTarget.style.color = danger ? '#EF4444' : TXT; }}
+      onMouseLeave={e => { e.currentTarget.style.background = danger ? 'rgba(239,68,68,0.05)' : 'transparent'; e.currentTarget.style.color = danger ? '#EF4444' : MUTED; }}>
       {icon}
-    </button>
-  );
-}
-
-function GoldBtn({ children, onClick, type }: { children: React.ReactNode; onClick?: () => void; type?: 'button' | 'submit' }) {
-  return (
-    <button type={type ?? 'button'} onClick={onClick}
-      style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 18px', background: '#C4952A', border: 'none', borderRadius: 9, color: '#0D0F17', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif', transition: 'background 0.12s' }}
-      onMouseEnter={e => { e.currentTarget.style.background = '#E8B84B'; }}
-      onMouseLeave={e => { e.currentTarget.style.background = '#C4952A'; }}>
-      {children}
-    </button>
-  );
-}
-
-function GhostBtn({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button onClick={onClick}
-      style={{ flex: 1, padding: '9px 14px', background: 'transparent', border: '1px solid #1A1E2E', borderRadius: 9, color: '#8B93AA', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: '"Plus Jakarta Sans", sans-serif', transition: 'all 0.12s' }}
-      onMouseEnter={e => { e.currentTarget.style.background = '#1F2435'; e.currentTarget.style.color = '#E6E9F2'; }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#8B93AA'; }}>
-      {children}
     </button>
   );
 }

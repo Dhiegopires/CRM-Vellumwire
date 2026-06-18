@@ -48,7 +48,7 @@ export function generateDemoTotals(days: DemoDay[]) {
 export const DEMO_SOURCES = [
   { source: 'Organic Search', sessions: 1820, color: '#22C55E' },
   { source: 'Direct',         sessions: 940,  color: '#6366F1' },
-  { source: 'Referral',       sessions: 430,  color: '#C4952A' },
+  { source: 'Referral',       sessions: 430,  color: '#c6f135' },
   { source: 'Social',         sessions: 290,  color: '#A855F7' },
   { source: 'Paid Search',    sessions: 120,  color: '#3B82F6' },
 ];
@@ -72,7 +72,7 @@ export const DEMO_COUNTRIES = [
 
 export const DEMO_DEVICES = [
   { device: 'Desktop', sessions: 1620, color: '#6366F1' },
-  { device: 'Mobile',  sessions: 1240, color: '#C4952A' },
+  { device: 'Mobile',  sessions: 1240, color: '#c6f135' },
   { device: 'Tablet',  sessions: 220,  color: '#22C55E' },
 ];
 

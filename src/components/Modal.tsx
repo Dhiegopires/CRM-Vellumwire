@@ -31,34 +31,30 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, size
   return (
     <div
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: 'rgba(4,5,10,0.82)', backdropFilter: 'blur(8px)' }}
-      className="animate-overlay-in"
+      style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, background: 'rgba(4,5,6,0.85)', backdropFilter: 'blur(8px)' }}
     >
-      <div
-        style={{ width: '100%', maxWidth: MAX_W[size], background: '#131620', border: '1px solid #1A1E2E', borderRadius: 13, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}
-        className="animate-slide-up"
-      >
-        {/* Gold accent bar */}
-        <div style={{ height: 2, background: 'linear-gradient(90deg, #C4952A 0%, #E8B84B 50%, #C4952A 100%)' }} />
+      <div style={{ width: '100%', maxWidth: MAX_W[size], background: '#141310', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.7)' }}>
+        {/* Accent line */}
+        <div style={{ height: 2, background: '#c6f135' }} />
 
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderBottom: '1px solid #1A1E2E' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 26px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div>
-            <h2 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 700, fontSize: 17, color: '#E6E9F2', margin: 0, lineHeight: 1.2 }}>{title}</h2>
-            {subtitle && <p style={{ fontSize: 12, color: '#4E566B', margin: '3px 0 0', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>{subtitle}</p>}
+            <h2 style={{ fontFamily: "'Syne', sans-serif", fontWeight: 600, fontSize: 17, color: '#ede9e2', margin: 0, lineHeight: 1.2 }}>{title}</h2>
+            {subtitle && <p style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4a4845', margin: '4px 0 0' }}>{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            style={{ width: 30, height: 30, border: 'none', background: 'transparent', borderRadius: 7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4E566B', transition: 'all 0.12s' }}
-            onMouseEnter={e => { const t = e.currentTarget; t.style.background = '#1F2435'; t.style.color = '#E6E9F2'; }}
-            onMouseLeave={e => { const t = e.currentTarget; t.style.background = 'transparent'; t.style.color = '#4E566B'; }}
+            style={{ width: 28, height: 28, border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4a4845', transition: 'all 0.12s' }}
+            onMouseEnter={e => { const t = e.currentTarget; t.style.borderColor = 'rgba(255,255,255,0.12)'; t.style.color = '#ede9e2'; }}
+            onMouseLeave={e => { const t = e.currentTarget; t.style.borderColor = 'rgba(255,255,255,0.06)'; t.style.color = '#4a4845'; }}
           >
-            <X size={15} />
+            <X size={13} />
           </button>
         </div>
 
         {/* Body */}
-        <div style={{ padding: 24, maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' }}>
+        <div style={{ padding: 26, maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' }}>
           {children}
         </div>
       </div>
